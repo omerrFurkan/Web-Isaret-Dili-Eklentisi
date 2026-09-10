@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TİD Avatar Widget Demo</title>
+<link rel="stylesheet" href="./avatar-widget.css">
+<style>
+body { font-family: system-ui, sans-serif; margin: 0; background: #f4f4f8; padding: 24px; }
+.demo-article { max-width: 560px; background: #fff; padding: 16px 20px; border-radius: 12px; }
+#engelsizPanel { position: fixed; right: 16px; bottom: 16px; width: 380px; cursor: move; }
+.engelsiz-panel { background: transparent; border-radius: 13px; overflow: hidden; }
+.videos-container { min-height: 330px; }
+</style>
+<script src="./avatar-drag.js" defer></script>
+<script type="importmap">{"imports":{
+"three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+"three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<article class="demo-article">
+<h1>Demo sayfa</h1>
+<p>Seçtiğiniz metin işaret diliyle anlatılır. Örnek: Merhaba, teşekkürler, kabul et.</p>
+<p>Widget sağ altta yüzen paneldir; mevcut sitenizdeki <code>#engelsizPanel</code> yapısıyla aynıdır.</p>
+</article>
+<div id="engelsizPanel"><div class="engelsiz-panel"><div class="videos-container"></div>
+</div></div>
+<script type="module">
+import { initAvatarWidget } from './avatar-widget.js';
+const api = initAvatarWidget();
+const say = (t) => api && api.speak(t);
+// Sitede metin seçilince otomatik anlat (gerçek entegrasyon örneği):
+document.querySelector('.demo-article').addEventListener('mouseup', () => {
+  const t = getSelection().toString();
+  if (t.trim().length > 1) say(t);
+});
+// Kullanım: soldaki 🤟 butonuna bas → panel açılır, seçili metin anlatılır.
+</script>
+</body>
+</html>
