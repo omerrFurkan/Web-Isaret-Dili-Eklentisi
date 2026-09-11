@@ -156,7 +156,7 @@ export function initAvatarWidget(opts = {}) {
     const rel = up === 'P' ? 'p/p-1.mp4' : up + '/' + up + '-1.mp4'; // p klasörü küçük harf
     return encodeURI('../harfler/' + rel);
   };
-  let vQueue = [], vIx = -1, videoMode = false, vPlayed = 0;
+  let vQueue = [], vIx = -1, videoMode = false, vPlayed = 0, lastSpoken = '';
 
   function showVideo() {
     canvas.style.display = 'none';
@@ -213,10 +213,11 @@ export function initAvatarWidget(opts = {}) {
 
   // Boşta default video döner
   function idleWait() {
+    showText('');
     playDefault();
   }
   const say = (t) => { status.textContent = t; };
-  const showText = (t) => { hint.textContent = t ? '\u201C' + t + '\u201D' : 'Çeviri ekranını sitede istediğiniz yere taşıyabilirsiniz.' };
+  const showText = (t) => { hint.textContent = t ? '\u201C' + t + '\u201D' : '\u201CÇeviri ekranını sitede istediğiniz yere taşıyabilirsiniz.\u201D'; };
 
   function crossFadeTo(name, dur = 0.3) {
     const clip = clips[name];
@@ -256,8 +257,7 @@ export function initAvatarWidget(opts = {}) {
     },
     undefined,
     () => {
-      // GLB yüklenemezse sessiz geç: harf + varsayılan videolar zaten sahneyi doldurur
-      say('3D model yüklenemedi (' + GLB_URL + '). Harf videoları kullanılıyor.');
+      // GLB yoksa sessizce harf/varsayılan videolara geç
       nextClip();
     });
 
@@ -285,7 +285,8 @@ export function initAvatarWidget(opts = {}) {
     queue = [];
     if (mixer) { mixer.stopAllAction(); current = null; }
     setPlaying(true);
-    if (vQueue.length) playLetter(0);
+    if (vQueue.length) playLetter(0); // en son okunan kuyruk
+    else if (lastSpoken) api.speak(lastSpoken); // kuyruk yoksa son metni tekrar kur
     else {
       const t = selectedText();
       if (t.length > 1) api.speak(t);
@@ -319,6 +320,7 @@ export function initAvatarWidget(opts = {}) {
         vQueue.push({ ch: up, url: harfURL(up) });
       }
       if (!vQueue.length) { say('Bu metin için harf videosu bulunamadı'); return false; }
+      lastSpoken = clean;
       setPlaying(true);
       playLetter(0);
       return true;
@@ -351,15 +353,27 @@ export function initAvatarWidget(opts = {}) {
   };
   window.AvatarWidget = api;
 
-  // Başlatıcı + panel açıkken yeni seçimleri otomatik anlat (600ms debounce)
+  // Başlatıcı + panel açıkken seçim takibi (600ms debounce)
+  // Seçim kalkarsa default videoya dön; panel içi tıklamalar seçimi bozmasın diye baskılanır
   launcher.onclick = () => api.open();
-  let selTimer = null;
+  let selTimer = null, suppressSel = false, suppressTimer = null;
+  panel.addEventListener('pointerdown', () => {
+    suppressSel = true;
+    clearTimeout(suppressTimer);
+    suppressTimer = setTimeout(() => { suppressSel = false; }, 800);
+  }, true);
   document.addEventListener('selectionchange', () => {
-    if (panel.hidden) return;
+    if (panel.hidden || suppressSel) return;
     clearTimeout(selTimer);
     selTimer = setTimeout(() => {
       const t = selectedText();
-      if (t.length > 1) api.speak(t);
+      if (t.length > 1) { api.speak(t); return; }
+      // Seçim kalktı: kuyruk ortasındaysa durdurup default videoya dön
+      if (videoMode && !letterVideo.loop) {
+        queue = []; vQueue = [];
+        say('Hazır');
+        playDefault();
+      }
     }, 600);
   });
   return api;

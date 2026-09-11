@@ -78,7 +78,7 @@
   margin-top: 6px; padding: 10px 12px 12px; text-align: center;
 }
 .avatar3d-caption-title { margin: 0; font-weight: 800; font-size: 15px; color: #111; }
-.avatar3d-caption-hint { margin: 4px 0 0; font-size: 12.5px; color: #222; }
+.avatar3d-caption-hint { margin: 4px 0 0; font-size: 13.5px; font-weight: 700; color: #111; }
 .avatar3d-status { margin: 4px 0 0; font-size: 11.5px; color: #777; min-height: 15px; }
 
 .avatar3d-panel button:focus-visible, .avatar3d-panel a:focus-visible {
