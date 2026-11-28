@@ -157,21 +157,12 @@ Panel açıkken kullanıcı yeni bir metin seçerse 600 ms debounce sonrası `sp
 
 ---
 
-## GitHub'a Push
+## Katkı
 
-```powershell
-Set-Location "C:\Users\Aaa\Desktop\isaret dili"
-git init
-git add .
-git commit -m "TİD 3D Avatar Pipeline + Web Widget: Blender bpy scripts (rig optimize, NLA actions, GLB export) + Three.js floating widget with letter-by-letter video playback, default video loop, drag, WCAG 2.1 AA"
-git branch -M main
-git remote add origin https://github.com/<KULLANICI_ADI>/<REPO_ADI>.git
-git push -u origin main
-```
-
-> `<KULLANICI_ADI>` ve `<REPO_ADI>`'ni kendi GitHub hesabınıza göre değiştirin.
+Hata bildirimi ve özellik önerileri için [GitHub Issues](https://github.com/omerrFurkan/Web-Isaret-Dili-Eklentisi/issues) kullanılabilir. Yeni TİD işaretleri eklemek için `scripts/03_make_actions.py` ve `harfler/` yapısını inceleyin; katkı rehberi [CONTRIBUTING.md](./CONTRIBUTING.md) dosyasındadır.
 
 ---
 
 ## Lisans
-MIT — Blender betikleri ve widget kodu serbestçe kullanılabilir. ReadyPlayerMe avatar ve harf videoları kendi lisanslarına tabidir.
+
+[MIT](./LICENSE) © 2026 Ömer Furkan Sivri — Blender betikleri ve widget kodu serbestçe kullanılabilir. ReadyPlayerMe avatar ve harf videoları kendi lisanslarına tabidir.
